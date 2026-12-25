@@ -1,0 +1,169 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Boutik Facile CI</title>
+<style>
+body {
+  font-family: Arial, sans-serif;
+  margin: 0;
+  background: #f1f5f9;
+  color: #172033;
+}
+header {
+  background: #087443;
+  color: white;
+  padding: 22px;
+  text-align: center;
+}
+main { padding: 18px; }
+.card {
+  background: white;
+  padding: 18px;
+  border-radius: 12px;
+  margin-bottom: 15px;
+  box-shadow: 0 2px 8px #ddd;
+}
+input, button {
+  width: 100%;
+  padding: 13px;
+  margin: 7px 0;
+  box-sizing: border-box;
+  border-radius: 7px;
+  border: 1px solid #ccc;
+}
+button {
+  background: #087443;
+  color: white;
+  border: none;
+  font-weight: bold;
+}
+.stat {
+  font-size: 23px;
+  font-weight: bold;
+  color: #087443;
+}
+footer {
+  text-align: center;
+  padding: 20px;
+  color: #666;
+}
+</style>
+</head>
+<body>
+
+<header>
+<h1>🛍️ Boutik Facile CI</h1>
+<p>La solution simple pour gérer votre commerce</p>
+</header>
+
+<main>
+<div class="card">
+<h2>Bienvenue chez Zamzamiyou</h2>
+<p>Gérez vos produits et vos ventes facilement.</p>
+</div>
+
+<div class="card">
+<h3>Ajouter un produit</h3>
+<input id="nom" placeholder="Nom du produit">
+<input id="prix" type="number" placeholder="Prix de vente (FCFA)">
+<input id="stock" type="number" placeholder="Quantité disponible">
+<button onclick="ajouterProduit()">Ajouter le produit</button>
+</div>
+
+<div class="card">
+<h3>Mes statistiques</h3>
+<p>Nombre de produits : <span class="stat" id="nombre">0</span></p>
+<p>Total des ventes : <span class="stat" id="ventes">0 FCFA</span></p>
+<p>Commission (5 %) : <span class="stat" id="commission">0 FCFA</span></p>
+</div>
+
+<div class="card">
+<h3>Mon catalogue</h3>
+<div id="liste">Aucun produit pour le moment.</div>
+</div>
+
+<div class="card">
+<h3>Mon abonnement</h3>
+<p>Commission sur chaque vente : 5 %</p>
+<p>Moyen de paiement prévu : Wave</p>
+</div>
+</main>
+
+<footer>
+Boutik Facile CI © 2026<br>
+Développé pour les commerçants ivoiriens.
+</footer>
+
+<script>
+let produits = JSON.parse(localStorage.getItem("produits")) || [];
+let ventes = Number(localStorage.getItem("ventes")) || 0;
+
+function afficher() {
+ document.getElementById("nombre").textContent = produits.length;
+ document.getElementById("ventes").textContent =
+ ventes.toLocaleString("fr-FR") + " FCFA";
+ document.getElementById("commission").textContent =
+ (ventes * 0.05).toLocaleString("fr-FR") + " FCFA";
+
+ let liste = document.getElementById("liste");
+ liste.innerHTML = "";
+
+ if (produits.length === 0) {
+   liste.textContent = "Aucun produit pour le moment.";
+ }
+
+ produits.forEach((p, i) => {
+   let div = document.createElement("div");
+   div.className = "card";
+   div.textContent = p.nom + " — " +
+     p.prix.toLocaleString("fr-FR") + " FCFA — Stock : " + p.stock;
+
+   let btn = document.createElement("button");
+   btn.textContent = "Enregistrer une vente";
+   btn.onclick = () => vendre(i);
+   div.appendChild(btn);
+   liste.appendChild(div);
+ });
+}
+
+function ajouterProduit() {
+ let nom = document.getElementById("nom").value.trim();
+ let prix = Number(document.getElementById("prix").value);
+ let stock = Number(document.getElementById("stock").value);
+
+ if (!nom || prix <= 0 || stock <= 0) {
+   alert("Remplissez correctement les informations.");
+   return;
+ }
+
+ produits.push({nom, prix, stock});
+ localStorage.setItem("produits", JSON.stringify(produits));
+
+ document.getElementById("nom").value = "";
+ document.getElementById("prix").value = "";
+ document.getElementById("stock").value = "";
+
+ afficher();
+}
+
+function vendre(i) {
+ if (produits[i].stock <= 0) {
+   alert("Stock épuisé !");
+   return;
+ }
+ produits[i].stock--;
+ ventes += produits[i].prix;
+ localStorage.setItem("produits", JSON.stringify(produits));
+ localStorage.setItem("ventes", ventes);
+ afficher();
+ alert("Vente enregistrée !");
+}
+
+afficher();
+</script>
+
+</body>
+</html>
